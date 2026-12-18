@@ -23,9 +23,9 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=trajectories">
+  <link rel="stylesheet" href="static/css/index.css?v=horizon2">
   <script defer src="static/js/trajectories.js"></script>
-  <script defer src="static/js/index.js?v=trajectories"></script>
+  <script defer src="static/js/index.js?v=horizon2"></script>
 </head>
 <body>
   <header class="hero">
@@ -88,50 +88,73 @@
         <p>If the reward curves are known and nondecreasing, an optimal policy can commit to one arm for all <i>T</i> rounds (Proposition 3.2). The best arm is the one with the largest <strong>cumulative reward</strong>. In Figure 1a, B catches up in reward per pull at 8,000 pulls, but it takes roughly twice as long to catch up in total reward.</p>
 
         <div class="demo" id="demo" hidden>
-          <div>
+          <div class="trajectory-heading">
             <label for="budget">Time horizon <i>T</i> = <output id="rounds" for="budget"></output></label>
-            <input type="range" id="budget" min="5000" max="30000" step="1000" value="10000" aria-describedby="example">
-            <div class="scale" aria-hidden="true"><span>5,000</span><span>30,000 pulls</span></div>
-          </div>
-          <div class="totals">
-            <div class="arm-a"><strong>Arm A</strong><div class="track"><div id="bar-a"></div></div><output id="total-a" for="budget"></output></div>
-            <div class="arm-b"><strong>Arm B</strong><div class="track"><div id="bar-b"></div></div><output id="total-b" for="budget"></output></div>
-            <p id="winner" aria-live="polite"></p>
-          </div>
-          <p id="example">Each bar shows the expected total for one arm. On pull <i>n</i>, A earns 0.4 and B earns min(1, <i>n</i> / 20,000).</p>
-          <div id="trajectories" role="group" aria-labelledby="trajectory-title" hidden>
-            <div class="trajectory-heading">
-              <h3 id="trajectory-title">Selection trajectories <span>Figure 1(c)</span></h3>
-              <div class="presets">
-                <button type="button" data-time="10000" aria-controls="budget"><i>T</i> = 10K</button>
-                <button type="button" data-time="30000" aria-controls="budget"><i>T</i> = 30K</button>
-              </div>
+            <div class="presets">
+              <button type="button" data-time="10000" aria-controls="budget">10K</button>
+              <button type="button" data-time="16000" aria-controls="budget">16K</button>
+              <button type="button" data-time="30000" aria-controls="budget">30K</button>
             </div>
-            <div class="timeline">
-              <div class="timeline-row axis" aria-hidden="true">
-                <span>Round <i>t</i></span>
-                <div class="ticks"><span>0</span><span>5K</span><span>10K</span><span>15K</span><span>20K</span><span>25K</span><span>30K</span></div>
-                <span class="arm-a">A pulls</span><span class="arm-b">B pulls</span>
-              </div>
-              <div class="timeline-row" data-policy="SW-UCB">
-                <span>SW-UCB</span>
-                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
-                <span class="arm-a"></span><span class="arm-b"></span>
-              </div>
-              <div class="timeline-row" data-policy="R-ed-UCB">
-                <span>R-ed-UCB</span>
-                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
-                <span class="arm-a"></span><span class="arm-b"></span>
-              </div>
-              <div class="timeline-row" data-policy="CURE-UCB">
-                <strong>CURE-UCB</strong>
-                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
-                <span class="arm-a"></span><span class="arm-b"></span>
-              </div>
-            </div>
-            <p id="trajectory-summary" aria-live="polite"></p>
-            <p class="trajectory-note">Move the slider to see how CURE-UCB changes its early choices. The 10K and 30K presets show the original runs. Other CURE-UCB paths are simulated. The two baselines follow fixed paths that fade after <i>T</i>. Colors show the share of each arm over a 300-round window.</p>
           </div>
+          <p id="winner" aria-live="polite"></p>
+          <div class="timeline-row rewards">
+            <div class="y-axis" aria-hidden="true"><span>20K</span><span>15K</span><span>10K</span><span>5K</span><span>0</span></div>
+            <div class="plot" aria-hidden="true">
+              <div class="regions"><span class="arm-a">A optimal</span><span class="arm-b">B optimal</span></div>
+              <svg viewBox="0 0 30000 20000" preserveAspectRatio="none">
+                <path class="grid-lines" d="M0 0H30000 M0 5000H30000 M0 10000H30000 M0 15000H30000 M0 20000H30000"/>
+                <path class="arm-a" d="M0 20000L30000 8000"/>
+                <path class="arm-b" d="M0 20000Q10000 19999.75 20000 9999.5L30000 -0.5"/>
+              </svg>
+              <span class="dot arm-a" id="dot-a"></span><span class="dot arm-b" id="dot-b"></span>
+            </div>
+            <div class="totals">
+              <strong>Expected total</strong>
+              <div class="arm-a">Arm A <output id="total-a" for="budget"></output></div>
+              <div class="arm-b">Arm B <output id="total-b" for="budget"></output></div>
+            </div>
+          </div>
+          <div class="timeline-row control-row">
+            <span>Horizon <i>T</i></span>
+            <div class="slider-track">
+              <input type="range" id="budget" min="5000" max="30000" step="1000" value="10000" aria-describedby="example">
+            </div>
+          </div>
+          <div class="timeline-row axis" aria-hidden="true">
+            <span>Round <i>t</i></span>
+            <div class="ticks"><span>0</span><span>5K</span><span>10K</span><span>15K</span><span>20K</span><span>25K</span><span>30K</span></div>
+            <span class="arm-a">A pulls</span><span class="arm-b">B pulls</span>
+          </div>
+          <div id="trajectories" role="group" aria-label="Selection trajectories from Figure 1(c)" hidden>
+            <div class="timeline-row" data-policy="SW-UCB">
+              <span>SW-UCB</span>
+              <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+              <span class="arm-a"></span><span class="arm-b"></span>
+            </div>
+            <div class="timeline-row" data-policy="R-ed-UCB">
+              <span>R-ed-UCB</span>
+              <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+              <span class="arm-a"></span><span class="arm-b"></span>
+            </div>
+            <div class="timeline-row" data-policy="CURE-UCB">
+              <strong>CURE-UCB</strong>
+              <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+              <span class="arm-a"></span><span class="arm-b"></span>
+            </div>
+            <div class="timeline-row optimal">
+              <strong>Optimal</strong>
+              <div class="band" aria-hidden="true"><div id="best-path"></div></div>
+              <span class="arm-a"></span><span class="arm-b"></span>
+            </div>
+            <p id="trajectory-summary"></p>
+          </div>
+          <p id="example">Drag the slider to change <i>T</i>. The curves show the expected total from always pulling A or always pulling B. The totals tie at 15,999 pulls. The optimal policy uses one arm for the entire horizon.</p>
+          <details class="trajectory-note">
+            <summary>How to read the figure</summary>
+            <p>On pull <i>n</i>, A earns 0.4 and B earns min(1, <i>n</i> / 20,000). Each point on a curve sums those rewards up to that horizon.</p>
+            <p>The rows show arm choices over time. Purple represents A and orange represents B. Colors blend over a 300-round window. The counts include only rounds up to <i>T</i>.</p>
+            <p>The 10K and 30K presets use the original runs from Figure 1(c). Other CURE-UCB paths are simulated with a fixed seed. SW-UCB and R-ed-UCB follow fixed paths that fade after <i>T</i>.</p>
+          </details>
         </div>
       </div>
     </section>
