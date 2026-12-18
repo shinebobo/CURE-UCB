@@ -23,8 +23,9 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
-  <script defer src="static/js/index.js"></script>
+  <link rel="stylesheet" href="static/css/index.css?v=trajectories">
+  <script defer src="static/js/trajectories.js"></script>
+  <script defer src="static/js/index.js?v=trajectories"></script>
 </head>
 <body>
   <header class="hero">
@@ -97,7 +98,40 @@
             <div class="arm-b"><strong>Arm B</strong><div class="track"><div id="bar-b"></div></div><output id="total-b" for="budget"></output></div>
             <p id="winner" aria-live="polite"></p>
           </div>
-          <p id="example">Move the slider to compare the expected totals from always pulling A or always pulling B. This illustration uses a constant reward of 0.4 for A and a reward of min(1, <i>n</i> / 20,000) for B on pull <i>n</i>.</p>
+          <p id="example">Each bar shows the expected total for one arm. On pull <i>n</i>, A earns 0.4 and B earns min(1, <i>n</i> / 20,000).</p>
+          <div id="trajectories" role="group" aria-labelledby="trajectory-title" hidden>
+            <div class="trajectory-heading">
+              <h3 id="trajectory-title">Selection trajectories <span>Figure 1(c)</span></h3>
+              <div class="presets">
+                <button type="button" data-time="10000" aria-controls="budget"><i>T</i> = 10K</button>
+                <button type="button" data-time="30000" aria-controls="budget"><i>T</i> = 30K</button>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="timeline-row axis" aria-hidden="true">
+                <span>Round <i>t</i></span>
+                <div class="ticks"><span>0</span><span>5K</span><span>10K</span><span>15K</span><span>20K</span><span>25K</span><span>30K</span></div>
+                <span class="arm-a">A pulls</span><span class="arm-b">B pulls</span>
+              </div>
+              <div class="timeline-row" data-policy="SW-UCB">
+                <span>SW-UCB</span>
+                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+                <span class="arm-a"></span><span class="arm-b"></span>
+              </div>
+              <div class="timeline-row" data-policy="R-ed-UCB">
+                <span>R-ed-UCB</span>
+                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+                <span class="arm-a"></span><span class="arm-b"></span>
+              </div>
+              <div class="timeline-row" data-policy="CURE-UCB">
+                <strong>CURE-UCB</strong>
+                <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
+                <span class="arm-a"></span><span class="arm-b"></span>
+              </div>
+            </div>
+            <p id="trajectory-summary" aria-live="polite"></p>
+            <p class="trajectory-note">Move the slider to see how CURE-UCB changes its early choices. The 10K and 30K presets show the original runs. Other CURE-UCB paths are simulated. The two baselines follow fixed paths that fade after <i>T</i>. Colors show the share of each arm over a 300-round window.</p>
+          </div>
         </div>
       </div>
     </section>

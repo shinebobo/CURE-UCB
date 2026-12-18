@@ -85,6 +85,60 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 .totals output { text-align: right; }
 #winner { margin-top: .25rem; font-size: .9rem; }
 #example { grid-column: 1 / -1; font-size: .82rem; }
+#trajectories {
+  grid-column: 1 / -1;
+  border-top: 1px solid #dce1e5;
+  padding-top: 1rem;
+}
+.trajectory-heading, .presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.trajectory-heading h3 { font-weight: 600; color: #30363c; }
+.trajectory-heading h3 span { font-size: .82rem; color: #606b75; font-weight: 400; margin-left: .35rem; }
+.presets button {
+  background: white;
+  border: 1px solid #c4d1da;
+  color: #145f90;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+  padding: .24rem .72rem;
+  border-radius: 5px;
+}
+.presets button:hover { border-color: #1576b2; }
+.presets button[aria-pressed="true"] { background: #1576b2; border-color: #1576b2; color: white; }
+.timeline { margin: 1rem 0; }
+.timeline-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 4rem 4rem;
+  align-items: center;
+  gap: .85rem;
+  line-height: 1.5rem;
+  font-size: .88rem;
+}
+.timeline-row + .timeline-row { margin-top: .55rem; }
+.timeline-row .arm-a, .timeline-row .arm-b { text-align: right; font-weight: 600; }
+.axis { font-size: .78rem; color: #606b75; }
+.ticks { display: flex; justify-content: space-between; border-bottom: 1px solid #c1c8ce; }
+.ticks span { width: 0; display: flex; justify-content: center; }
+.ticks span:first-child { justify-content: flex-start; }
+.ticks span:last-child { justify-content: flex-end; }
+.band { position: relative; background: #e6e8ea; border-radius: 3px; }
+.band canvas { display: block; width: 100%; height: 1.35rem; border-radius: inherit; }
+.band::after {
+  content: "";
+  position: absolute;
+  inset: -.4rem 0 -.4rem var(--end);
+  border-left: 1px dashed #273d4e;
+  background: rgba(248, 249, 250, .83);
+}
+.timeline-row:last-child .band::after { background: none; }
+#trajectory-summary { font-size: .9rem; font-weight: 600; }
+.trajectory-note { margin-top: .35rem; font-size: .82rem; }
 .equation { max-width: 775px; margin: 1.8rem auto 2.25rem; }
 .columns.terms { margin-inline: 0; }
 .terms p { margin-top: .3rem; font-size: .9rem; }
@@ -128,6 +182,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   figcaption { font-size: .82rem; }
   .terms .column { padding: .7rem 1rem; }
   pre { font-size: .8rem; padding: 1rem; }
+}
+@media (max-width: 620px) {
+  .timeline-row { grid-template-columns: 1fr auto auto; gap: .25rem .75rem; font-size: .82rem; }
+  .timeline-row + .timeline-row { margin-top: .7rem; }
+  .timeline-row .arm-a::before { content: "A "; }
+  .timeline-row .arm-b::before { content: "B "; }
+  .axis { display: block; font-size: .75rem; }
+  .axis > span { display: none; }
+  .band { grid-column: 1 / -1; grid-row: 2; }
+  .band::after { top: -.15rem; bottom: -.15rem; }
+  .presets button { padding-block: .42rem; }
 }
 @media (max-width: 430px) {
   .publication-links { display: grid; grid-template-columns: repeat(2, 7rem); gap: .5rem; }
