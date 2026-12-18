@@ -72,7 +72,7 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
 }
-.demo label, .totals output, .terms h4 { font-weight: 600; }
+.demo label, .regrets output, .terms h4 { font-weight: 600; }
 .demo[data-best="A"] { --winner: #54278f; }
 .demo[data-best="B"] { --winner: #bd440c; }
 #winner { margin-top: .25rem; font-size: .95rem; color: var(--winner); font-weight: 600; }
@@ -103,8 +103,28 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
   line-height: 1.5rem;
   font-size: .88rem;
 }
-.rewards { margin-top: 3.2rem; }
-.plot, .y-axis { position: relative; height: 10.5rem; }
+.regret-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+  margin-top: 1rem;
+  border-top: 1px solid #dce1e5;
+  padding-top: .8rem;
+}
+.regret-heading h3 { font-size: .95rem; font-weight: 600; }
+.regret-heading h3 span, .regret-heading label { font-size: .8rem; font-weight: 400; }
+.regret-heading h3 span { display: inline-block; margin-left: .5rem; color: #56616d; }
+.regret-heading label { cursor: pointer; }
+#log-scale { vertical-align: middle; accent-color: #1576b2; }
+.regret-chart { margin-top: 2.8rem; }
+.regret-chart .sw { color: #c52432; }
+.regret-chart .red { color: #146bb1; }
+.regret-chart .cure { color: #137638; }
+.plot path.red { stroke-dasharray: 6 4; }
+.plot path.cure { stroke-width: 3; }
+.plot, .y-axis { position: relative; height: 12rem; }
 .y-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; line-height: 0; }
 .plot svg { width: 100%; height: 100%; overflow: visible; position: relative; display: block; }
 .plot path { fill: none; stroke: currentColor; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
@@ -118,8 +138,8 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
   text-align: center;
   font-weight: 600;
 }
-.regions .arm-a { background: #efeaf6; border-right: 1px dashed #818891; }
-.regions .arm-b { background: #fcefe7; }
+.regions .arm-a { background: #f1eef6; border-right: 1px dashed #818891; }
+.regions .arm-b { background: #fcf1eb; }
 .plot::after {
   content: "";
   position: absolute;
@@ -137,9 +157,20 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
   width: .8rem;
   height: .8rem;
 }
-.totals { grid-column: 3 / -1; padding-left: .8rem; font-size: .82rem; }
-.totals > div { margin-top: .6rem; }
-.totals output { display: block; font-size: 1.05rem; }
+.regrets { grid-column: 3 / -1; padding-left: .65rem; font-size: .82rem; }
+.regrets > div + div { margin-top: .7rem; }
+.regrets > div::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  margin-right: .3rem;
+  border-top: 3px solid currentColor;
+  vertical-align: middle;
+}
+.regrets .red::before { border-top-style: dashed; }
+.dot.red { border-radius: 2px; }
+.dot.cure { border-radius: 2px; transform: translate(-50%,50%) rotate(45deg); }
+.regrets output { display: block; font-size: 1.05rem; }
 .control-row { margin-top: .35rem; font-size: .8rem; }
 /* Add half a thumb at each edge so 5K and 30K land on their exact ticks. */
 .slider-track { position: relative; height: 2rem; margin-inline: -9px; }
@@ -246,8 +277,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (max-width: 620px) {
   .timeline-row { grid-template-columns: 1fr auto auto; gap: .2rem .75rem; font-size: .8rem; }
-  .rewards { margin-top: .7rem; grid-template-columns: 1.6rem 1fr; gap: 2.75rem .3rem; }
-  .totals {
+  .regret-chart { margin-top: .7rem; grid-template-columns: 1.6rem 1fr; gap: 2.75rem .3rem; }
+  .regrets {
     grid-row: 1;
     grid-column: 1 / -1;
     padding: 0;
@@ -256,11 +287,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     align-items: center;
     line-height: 1.25rem;
   }
-  .totals strong { max-width: 4.5rem; }
-  .totals > div { margin: 0; text-align: right; }
-  .totals output { font-size: .92rem; }
+  .regrets > div + div { margin: 0; }
+  .regrets > div { text-align: center; font-size: .75rem; }
+  .regrets > div::before { width: .75rem; margin-right: .16rem; }
+  .regret-heading h3 span { display: none; }
+  .regrets output { font-size: .92rem; }
   .y-axis { font-size: .67rem; }
-  .plot, .y-axis { height: 8.5rem; }
+  .plot, .y-axis { height: 10rem; }
   .axis, .control-row { display: block; margin-left: 1.9rem; font-size: .7rem; }
   .control-row { margin-right: -9px; padding-right: 9px; }
   .axis > span, .control-row > span { display: none; }

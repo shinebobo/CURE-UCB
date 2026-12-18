@@ -23,9 +23,9 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=horizon2">
-  <script defer src="static/js/trajectories.js"></script>
-  <script defer src="static/js/index.js?v=horizon2"></script>
+  <link rel="stylesheet" href="static/css/index.css?v=regret1">
+  <script defer src="static/js/trajectories.js?v=paired1"></script>
+  <script defer src="static/js/index.js?v=regret1"></script>
 </head>
 <body>
   <header class="hero">
@@ -97,21 +97,26 @@
             </div>
           </div>
           <p id="winner" aria-live="polite"></p>
-          <div class="timeline-row rewards">
-            <div class="y-axis" aria-hidden="true"><span>20K</span><span>15K</span><span>10K</span><span>5K</span><span>0</span></div>
+          <div class="regret-heading">
+            <h3>Cumulative regret <span>Lower is better</span></h3>
+            <label><input type="checkbox" id="log-scale" checked> Log scale</label>
+          </div>
+          <div class="timeline-row regret-chart">
+            <div class="y-axis" aria-hidden="true"></div>
             <div class="plot" aria-hidden="true">
               <div class="regions"><span class="arm-a">A optimal</span><span class="arm-b">B optimal</span></div>
-              <svg viewBox="0 0 30000 20000" preserveAspectRatio="none">
-                <path class="grid-lines" d="M0 0H30000 M0 5000H30000 M0 10000H30000 M0 15000H30000 M0 20000H30000"/>
-                <path class="arm-a" d="M0 20000L30000 8000"/>
-                <path class="arm-b" d="M0 20000Q10000 19999.75 20000 9999.5L30000 -0.5"/>
+              <svg viewBox="0 0 30000 100" preserveAspectRatio="none">
+                <path class="grid-lines" d="M0 0H30000 M0 33.333H30000 M0 66.667H30000 M0 100H30000"/>
+                <path class="sw"></path>
+                <path class="red"></path>
+                <path class="cure"></path>
               </svg>
-              <span class="dot arm-a" id="dot-a"></span><span class="dot arm-b" id="dot-b"></span>
+              <span class="dot sw"></span><span class="dot red"></span><span class="dot cure"></span>
             </div>
-            <div class="totals">
-              <strong>Expected total</strong>
-              <div class="arm-a">Arm A <output id="total-a" for="budget"></output></div>
-              <div class="arm-b">Arm B <output id="total-b" for="budget"></output></div>
+            <div class="regrets">
+              <div class="sw">SW-UCB <output for="budget" aria-label="SW-UCB regret"></output></div>
+              <div class="red">R-ed-UCB <output for="budget" aria-label="R-ed-UCB regret"></output></div>
+              <div class="cure">CURE-UCB <output for="budget" aria-label="CURE-UCB regret"></output></div>
             </div>
           </div>
           <div class="timeline-row control-row">
@@ -125,7 +130,7 @@
             <div class="ticks"><span>0</span><span>5K</span><span>10K</span><span>15K</span><span>20K</span><span>25K</span><span>30K</span></div>
             <span class="arm-a">A pulls</span><span class="arm-b">B pulls</span>
           </div>
-          <div id="trajectories" role="group" aria-label="Selection trajectories from Figure 1(c)" hidden>
+          <div id="trajectories" role="group" aria-label="Simulated selection trajectories" hidden>
             <div class="timeline-row" data-policy="SW-UCB">
               <span>SW-UCB</span>
               <div class="band" aria-hidden="true"><canvas width="600" height="1"></canvas></div>
@@ -148,12 +153,13 @@
             </div>
             <p id="trajectory-summary"></p>
           </div>
-          <p id="example">Drag the slider to change <i>T</i>. The curves show the expected total from always pulling A or always pulling B. The totals tie at 15,999 pulls. The optimal policy uses one arm for the entire horizon.</p>
+          <p id="example">Drag the slider to compare the three algorithms at each horizon. The curves and rows show the same simulated runs. Each point measures regret at the end of a run.</p>
           <details class="trajectory-note">
             <summary>How to read the figure</summary>
-            <p>On pull <i>n</i>, A earns 0.4 and B earns min(1, <i>n</i> / 20,000). Each point on a curve sums those rewards up to that horizon.</p>
+            <p>Each point shows the expected reward of the best fixed arm over <i>T</i> rounds minus the expected reward earned by the algorithm in a run of that length. On its <i>n</i>th pull, A earns 0.4 and B earns min(1, <i>n</i> / 20,000). Their totals tie at 15,999 pulls.</p>
             <p>The rows show arm choices over time. Purple represents A and orange represents B. Colors blend over a 300-round window. The counts include only rounds up to <i>T</i>.</p>
-            <p>The 10K and 30K presets use the original runs from Figure 1(c). Other CURE-UCB paths are simulated with a fixed seed. SW-UCB and R-ed-UCB follow fixed paths that fade after <i>T</i>.</p>
+            <p>This demo uses the two arms from Figure 1 in a new simulation with a single shared noise sequence (seed 42, Gaussian standard deviation 0.001). SW-UCB and R-ed-UCB use the first <i>T</i> rounds of their 30K runs. CURE-UCB starts fresh for each <i>T</i> with a window factor of 4.</p>
+            <p>As <i>T</i> changes, both the optimal arm and the choices of CURE-UCB can change. A longer run can therefore have lower regret.</p>
           </details>
         </div>
       </div>
