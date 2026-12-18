@@ -23,7 +23,7 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=horizon3">
+  <link rel="stylesheet" href="static/css/index.css?v=horizon4">
   <script defer src="static/js/trajectories.js?v=steps1"></script>
   <script defer src="static/js/index.js?v=horizon3"></script>
 </head>
@@ -150,11 +150,10 @@
             </div>
             <p id="trajectory-summary"></p>
           </div>
-          <details class="trajectory-note">
-            <summary>How to read the figure</summary>
-            <p>On its <i>n</i>th pull, A earns 0.4 and B earns min(1, <i>n</i> / 20,000). The bands show the share of A (purple) and B (orange) over a 300-round window. Regret and counts use the exact sequence of pulls.</p>
-            <p>This simulation restarts all three algorithms at each horizon using the same Gaussian noise sequence (seed 42, standard deviation 0.001). SW-UCB sets its window using the chosen horizon. CURE-UCB uses a window factor of 4.</p>
-          </details>
+          <div class="trajectory-note">
+            <p><strong>CURE-UCB achieves the lowest final regret across all 26 horizons in this simulation.</strong></p>
+            <p>At <i>T</i> = 10K, R-ed-UCB switches to B with too little time left to recover its early losses. At <i>T</i> = 30K, SW-UCB keeps pulling A and misses B’s long-term gains. CURE-UCB estimates how much each arm can earn in the remaining rounds, so it favors A at 10K and invests early in B at 30K.</p>
+          </div>
         </div>
       </div>
     </section>

@@ -166,9 +166,13 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 .band, .band canvas { display: block; width: 100%; height: 1.35rem; border-radius: 3px; }
 .optimal .band { background: var(--winner); }
 #trajectory-summary { margin-top: 1rem; font-size: .9rem; font-weight: 600; }
-.trajectory-note { margin-top: .35rem; font-size: .82rem; }
-.trajectory-note summary { cursor: pointer; color: #116ba1; }
-.trajectory-note p { margin-top: .5rem; }
+.trajectory-note {
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid #dce1e5;
+  font-size: .9rem;
+}
+.trajectory-note p + p { margin-top: .35rem; }
 .equation { max-width: 775px; margin: 1.8rem auto 2.25rem; }
 .columns.terms { margin-inline: 0; }
 .terms p { margin-top: .3rem; font-size: .9rem; }
