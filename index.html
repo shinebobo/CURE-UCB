@@ -23,7 +23,7 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=horizon4">
+  <link rel="stylesheet" href="static/css/index.css?v=theory2">
   <script defer src="static/js/trajectories.js?v=steps1"></script>
   <script defer src="static/js/index.js?v=horizon3"></script>
 </head>
@@ -161,7 +161,7 @@
     <section class="section hero is-light" id="method">
       <div class="container is-max-desktop">
         <h2 class="title is-3">2. The CURE-UCB Algorithm</h2>
-        <p>When the reward curves are unknown, <strong>CUmulative Reward Estimation UCB</strong> uses recent observations to estimate how much each arm could earn if we pulled it for all remaining rounds. At round <i>t</i>, it selects the arm with the highest optimistic estimate per remaining pull.</p>
+        <p>When the reward curves are unknown, <strong>CUmulative Reward Estimation UCB (CURE-UCB)</strong> uses recent observations to estimate how much each arm could earn if we pulled it for all remaining rounds. At round <i>t</i>, it selects the arm with the highest optimistic estimate per remaining pull.</p>
         <figure class="paper-figure box">
           <a href="static/images/algorithm.png" target="_blank" rel="noopener">
             <img loading="lazy" src="static/images/algorithm.png" width="2010" height="525" alt="Algorithm 1. Initialize each arm with ceiling of 2 divided by epsilon pulls. Then compute the indices, pull the arm with the highest index, observe its reward and update the estimates and pull count.">
@@ -206,9 +206,10 @@
           <p>For any fixed number of arms <i>K</i> ≥ 2 and sufficiently large <i>T</i>, there are deterministic LTF instances on which CURE-UCB has constant regret and R-ed-UCB has linear regret.</p>
           <img loading="lazy" src="static/images/gap.svg" width="454" height="29" alt="CURE-UCB regret is O(1) and R-ed-UCB regret is Omega(T).">
         </div>
-        <div class="content">
-          <h3 class="title is-5">What if we use a different horizon-agnostic policy?</h3>
-          <p>Proposition 5.4 constructs a single set of reward curves and two possible horizons. Every policy that lacks the horizon incurs linear regret for at least one of them. CURE-UCB keeps regret at most 4(<i>K</i> − 1) at both.</p>
+        <div class="box result" id="horizon-awareness">
+          <h3 class="title is-5">What if we use a different horizon-agnostic policy? (<a href="static/pdfs/cure-ucb.pdf#page=7">Proposition 5.4</a>)</h3>
+          <p>For every fixed <i>K</i> ≥ 2 and integer <i>c</i> ≥ 256<i>K</i>, there is a deterministic LTF instance with two possible horizons, 𝒯<sub>c</sub> = {⌊<i>c</i>/2⌋, 2<i>c</i>}. Every horizon-agnostic policy π incurs linear regret on at least one of them. CURE-UCB keeps regret bounded at both.</p>
+          <img loading="lazy" src="static/images/horizon-awareness.svg" width="316" height="99" alt="Over the two horizons, CURE-UCB has maximum regret at most 4(K − 1), and every horizon-agnostic policy has maximum regret at least c/64.">
         </div>
 
         <h3 class="title is-4" id="regret-bounds">Regret upper bound for concave rising rewards</h3>
@@ -218,15 +219,13 @@
         <div class="box result" id="regret-upper-bound">
           <h4 class="title is-5">General regret upper bound (<a href="static/pdfs/cure-ucb.pdf#page=7">Theorem 5.6</a>)</h4>
           <p>For <i>K</i> arms with nondecreasing, concave mean rewards and sub-Gaussian noise with variance proxy σ², CURE-UCB satisfies the following bound for every <i>q</i> ∈ [0, 1], provided σ &gt; 0, 0 &lt; ε &lt; ½ and <i>T</i> &gt; <i>K</i>⌈2/ε⌉.</p>
-          <a class="equation" href="static/images/regret-upper.svg" target="_blank" rel="noopener">
+          <a class="equation" href="static/images/regret-upper.svg?v=2" target="_blank" rel="noopener">
             <picture>
-              <source media="(max-width: 768px)" srcset="static/images/regret-upper-small.svg" width="387" height="244">
-              <img loading="lazy" src="static/images/regret-upper.svg" width="873" height="90" alt="Equation 18. Regret is at most K(1 + 2^(-q)) T^q / (1 − 2ε) times Υμ(ceil((1 − 2ε)T/K), q), plus O((K/ε)[1 + (σT)^(2/3)(log T)^(1/3)]).">
+              <source media="(max-width: 768px)" srcset="static/images/regret-upper-small.svg?v=2" width="387" height="178">
+              <img loading="lazy" src="static/images/regret-upper.svg?v=2" width="873" height="55" alt="Equation 18. Regret is at most K(1 + 2^(-q)) T^q / (1 − 2ε) times Υμ(ceil((1 − 2ε)T/K), q), plus O((K/ε)[1 + (σT)^(2/3)(log T)^(1/3)]).">
             </picture>
           </a>
-          <p>The first term depends on how quickly rewards improve. The second accounts for the initial pulls and the uncertainty in estimating rewards. For fixed <i>K</i>, ε and σ, this second term grows as <i>O</i>(<i>T</i><sup>2/3</sup>(log <i>T</i>)<sup>1/3</sup>).</p>
         </div>
-        <p>The <strong>reward growth term</strong> in Theorem 5.6 matches the known lower bound in its dependence on <i>T</i>.</p>
       </div>
     </section>
 

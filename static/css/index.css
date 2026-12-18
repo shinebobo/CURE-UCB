@@ -182,10 +182,10 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 #regret-bounds { margin: 2.5rem 0 1rem; }
 #regret-bounds + p { margin-bottom: 1rem; }
 .increment { display: block; margin: 1.25rem auto; height: auto; }
-.result .equation { max-width: 873px; margin: 1.5rem auto; }
+.result .equation { max-width: 873px; margin: 1.5rem auto 0; }
 .result .equation img { margin-top: 0; }
-.result h4 a { color: #116ba1; }
-.result h4 a:hover { text-decoration: underline; }
+.result .title a { color: #116ba1; white-space: nowrap; }
+.result .title a:hover { text-decoration: underline; }
 .citation-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
 .citation-heading .title { margin: 0; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
