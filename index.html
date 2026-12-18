@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rising Multi-Armed Bandits with Known Horizons | ICLR 2027</title>
+  <meta name="citation_title" content="Rising Multi-Armed Bandits with Known Horizons">
+  <meta name="citation_author" content="Song, Seockbean">
+  <meta name="citation_author" content="Gan, Chenyu">
+  <meta name="citation_author" content="Yoon, Youngsik">
+  <meta name="citation_author" content="Wang, Siwei">
+  <meta name="citation_author" content="Chen, Wei">
+  <meta name="citation_author" content="Ok, Jungseul">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="description" content="CURE-UCB uses the remaining budget to choose between arms whose rewards improve with practice. Explore the algorithm, regret bounds and model selection experiments.">
+  <meta name="author" content="Seockbean Song, Chenyu Gan, Youngsik Yoon, Siwei Wang, Wei Chen, Jungseul Ok">
+  <meta property="og:title" content="Rising Multi-Armed Bandits with Known Horizons | ICLR 2027">
+  <meta property="og:description" content="When does a late bloomer overtake an early peaker? CURE-UCB estimates the cumulative reward each arm can earn in the time left.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://shinebobo.github.io/CURE-UCB/">
+  <meta property="og:image" content="https://shinebobo.github.io/CURE-UCB/static/images/horizon.png">
+  <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop has-text-centered">
+        <h1 class="title is-1 publication-title">Rising Multi-Armed Bandits <span>with Known Horizons</span></h1>
+        <div class="publication-authors">
+          <span><a href="https://ml.postech.ac.kr/">Seockbean Song</a><sup>1</sup>,</span>
+          <span><a href="https://openreview.net/profile?id=~Chenyu_Gan1">Chenyu Gan</a><sup>2</sup>,</span>
+          <span><a href="https://youngsikyoon.github.io/">Youngsik Yoon</a><sup>3</sup>,</span>
+          <span><a href="https://www.microsoft.com/en-us/research/people/siweiwang/">Siwei Wang</a><sup>4</sup>,</span>
+          <span><a href="https://www.microsoft.com/en-us/research/people/weic/">Wei Chen</a><sup>4</sup>,</span>
+          <span><a href="https://sites.google.com/view/jungseulok">Jungseul Ok</a><sup>1,3</sup></span>
+        </div>
+        <div class="affiliations">
+          <span><sup>1</sup> Graduate School of AI, POSTECH</span>
+          <span><sup>2</sup> Qiuzhen College, Tsinghua University</span><br>
+          <span><sup>3</sup> Department of CSE, POSTECH</span>
+          <span><sup>4</sup> Microsoft Research Asia</span>
+        </div>
+        <p class="venue">ICLR 2027</p>
+        <nav class="publication-links" aria-label="Paper resources">
+          <a class="button is-rounded is-dark" href="static/pdfs/cure-ucb.pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2zM14 2v6h5M8 17c5-8 3-9 3-7 0 3 3 7 5 6 1-1-4-2-8 1z"/></svg>Paper
+          </a>
+          <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2602.10727" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 20M5 21L19 4M7 3l13 15"/></svg>arXiv
+          </a>
+          <a class="button is-rounded is-dark" href="#BibTeX">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6C6 6 4 9 4 13v5h6v-6H5M21 6c-4 0-6 3-6 7v5h6v-6h-5"/></svg>BibTeX
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section hero is-light">
+      <div class="container is-max-desktop">
+        <div class="abstract">
+          <h2 class="title is-3 has-text-centered">Abstract</h2>
+          <p>Rising Multi-Armed Bandits (RMABs) model sequential decision problems where each arm’s expected reward improves with repeated pulls. In such problems, the value of investing in an arm depends on how much time remains, making knowledge of the horizon useful side information, yet its benefit remains underexplored. We investigate this benefit through <strong>CURE-UCB</strong>, a horizon-aware algorithm that estimates each arm’s cumulative reward over the remaining horizon. Theoretically, under structured assumptions, we prove that CURE-UCB uniformly dominates a representative horizon-agnostic algorithm and show that the advantage of horizon awareness can be substantial: on some instances, CURE-UCB incurs only <i>O</i>(1) regret whereas the horizon-agnostic algorithm suffers Ω(<i>T</i>). Furthermore, we establish a regret upper bound for the general concave rising bandit setting whose growth-dependent term matches the known lower bound in its dependence on <i>T</i>. Empirically, across synthetic benchmarks and real-world model selection tasks, CURE-UCB achieves lower regret than both rising and non-stationary baselines over a wide range of horizons.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="horizon">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">1. Why the Horizon Matters</h2>
+        <p>Suppose you can train one of two models at each round. <strong class="arm-a">Arm A</strong> performs well from the start but soon stops improving. <strong class="arm-b">Arm B</strong> starts slowly and eventually outperforms A. How much training time does B need to make up for its early losses?</p>
+        <figure class="paper-figure">
+          <a href="static/images/horizon.png" target="_blank" rel="noopener">
+            <img src="static/images/horizon.png" width="2090" height="1155" alt="Reward curves, cumulative regret, selection trajectories and decision criteria. CURE-UCB favors A at 10,000 rounds and B at 30,000.">
+          </a>
+          <figcaption><strong>Figure 1.</strong> SW-UCB and R-ed-UCB follow the same sequence of decisions across horizons. CURE-UCB changes its choices with the budget and keeps regret low at both horizons.</figcaption>
+        </figure>
+        <p>If the reward curves are known and nondecreasing, an optimal policy can commit to one arm for all <i>T</i> rounds (Proposition 3.2). The best arm is the one with the largest <strong>cumulative reward</strong>. In Figure 1a, B catches up in reward per pull at 8,000 pulls, but it takes roughly twice as long to catch up in total reward.</p>
+
+        <div class="demo" id="demo" hidden>
+          <div>
+            <label for="budget">Time horizon <i>T</i> = <output id="rounds" for="budget"></output></label>
+            <input type="range" id="budget" min="5000" max="30000" step="1000" value="10000" aria-describedby="example">
+            <div class="scale" aria-hidden="true"><span>5,000</span><span>30,000 pulls</span></div>
+          </div>
+          <div class="totals">
+            <div class="arm-a"><strong>Arm A</strong><div class="track"><div id="bar-a"></div></div><output id="total-a" for="budget"></output></div>
+            <div class="arm-b"><strong>Arm B</strong><div class="track"><div id="bar-b"></div></div><output id="total-b" for="budget"></output></div>
+            <p id="winner" aria-live="polite"></p>
+          </div>
+          <p id="example">Move the slider to compare the expected totals from always pulling A or always pulling B. This illustration uses a constant reward of 0.4 for A and a reward of min(1, <i>n</i> / 20,000) for B on pull <i>n</i>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hero is-light" id="method">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">2. The CURE-UCB Algorithm</h2>
+        <p>When the reward curves are unknown, <strong>CUmulative Reward Estimation UCB</strong> uses recent observations to estimate how much each arm could earn if we pulled it for all remaining rounds. At round <i>t</i>, it selects the arm with the highest optimistic estimate per remaining pull.</p>
+        <figure class="paper-figure box">
+          <a href="static/images/algorithm.png" target="_blank" rel="noopener">
+            <img loading="lazy" src="static/images/algorithm.png" width="2010" height="525" alt="Algorithm 1. Initialize each arm with ceiling of 2 divided by epsilon pulls. Then compute the indices, pull the arm with the highest index, observe its reward and update the estimates and pull count.">
+          </a>
+        </figure>
+        <h3 class="title is-5 has-text-centered">The horizon-adaptive index</h3>
+        <p class="has-text-centered">In Equation (6), let <i>N</i> denote the number of times arm <i>i</i> has been pulled and <i>h</i> its window size.</p>
+        <a class="equation" href="static/images/index.svg" target="_blank" rel="noopener">
+          <picture>
+            <source media="(max-width: 560px)" srcset="static/images/index-small.svg" width="537" height="350">
+            <img loading="lazy" src="static/images/index.svg" width="775" height="229" alt="Equation 6. The index adds the recent mean reward, the estimated growth over the remaining horizon adjusted for the age of each observation, and a confidence bonus.">
+          </picture>
+        </a>
+        <div class="columns has-text-centered terms">
+          <div class="column">
+            <h4>(i) Recent average</h4>
+            <p>Average the last <i>h</i> rewards to estimate the arm’s current performance.</p>
+          </div>
+          <div class="column">
+            <h4>(ii) Expected future gain</h4>
+            <p>Estimate the growth rate from two windows and project it over the <i>T</i> − <i>t</i> + 1 remaining pulls.</p>
+          </div>
+          <div class="column">
+            <h4>(iii) Exploration bonus</h4>
+            <p>Allow for uncertainty in the observations and in how far ahead we project.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="theory">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">3. Theoretical Results</h2>
+        <p>In the <strong>linear-then-flat (LTF)</strong> setting, each arm’s mean reward grows at a constant rate until it reaches a ceiling. For deterministic rewards, the paper compares CURE-UCB and R-ed-UCB with a one-pull window (ε = 0) and the same tie-breaking rule.</p>
+        <div class="box result">
+          <h3 class="title is-5">Uniform dominance (Theorem 5.2)</h3>
+          <p>On every such instance and for every finite horizon, CURE-UCB incurs at most as much regret as R-ed-UCB.</p>
+          <img loading="lazy" src="static/images/dominance.svg" width="293" height="29" alt="The regret of CURE-UCB is at most the regret of R-ed-UCB.">
+        </div>
+        <div class="box result gap">
+          <h3 class="title is-5">A linear regret gap (Proposition 5.3)</h3>
+          <p>For any fixed number of arms <i>K</i> ≥ 2 and sufficiently large <i>T</i>, there are deterministic LTF instances on which CURE-UCB has constant regret and R-ed-UCB has linear regret.</p>
+          <img loading="lazy" src="static/images/gap.svg" width="454" height="29" alt="CURE-UCB regret is O(1) and R-ed-UCB regret is Omega(T).">
+        </div>
+        <div class="content">
+          <h3 class="title is-5">What if we use a different horizon-agnostic policy?</h3>
+          <p>Proposition 5.4 constructs a single set of reward curves and two possible horizons. Every policy that lacks the horizon incurs linear regret for at least one of them. CURE-UCB keeps regret at most 4(<i>K</i> − 1) at both.</p>
+        </div>
+
+        <h3 class="title is-4" id="regret-bounds">Regret upper bound for concave rising rewards</h3>
+        <p>The uniform dominance result assumes deterministic LTF rewards. We can also bound CURE-UCB’s regret when rewards are noisy and each arm’s mean reward increases with diminishing returns.</p>
+        <p>Let γ<sub>i</sub>(<i>n</i>) = μ<sub>i</sub>(<i>n</i> + 1) − μ<sub>i</sub>(<i>n</i>) be the gain from one more pull of arm <i>i</i>. The <strong>cumulative increment</strong> (Definition 5.5) takes the largest gain across arms at each pull count, raises it to the power <i>q</i>, and sums over the first <i>M</i> counts.</p>
+        <img class="increment" loading="lazy" src="static/images/increment.svg" width="298" height="67" alt="Upsilon mu of M and q equals the sum from n equals 1 to M of the maximum gain gamma i of n across arms, raised to q.">
+        <div class="box result" id="regret-upper-bound">
+          <h4 class="title is-5">General regret upper bound (<a href="static/pdfs/cure-ucb.pdf#page=7">Theorem 5.6</a>)</h4>
+          <p>For <i>K</i> arms with nondecreasing, concave mean rewards and sub-Gaussian noise with variance proxy σ², CURE-UCB satisfies the following bound for every <i>q</i> ∈ [0, 1], provided σ &gt; 0, 0 &lt; ε &lt; ½ and <i>T</i> &gt; <i>K</i>⌈2/ε⌉.</p>
+          <a class="equation" href="static/images/regret-upper.svg" target="_blank" rel="noopener">
+            <picture>
+              <source media="(max-width: 768px)" srcset="static/images/regret-upper-small.svg" width="387" height="244">
+              <img loading="lazy" src="static/images/regret-upper.svg" width="873" height="90" alt="Equation 18. Regret is at most K(1 + 2^(-q)) T^q / (1 − 2ε) times Υμ(ceil((1 − 2ε)T/K), q), plus O((K/ε)[1 + (σT)^(2/3)(log T)^(1/3)]).">
+            </picture>
+          </a>
+          <p>The first term depends on how quickly rewards improve. The second accounts for the initial pulls and the uncertainty in estimating rewards. For fixed <i>K</i>, ε and σ, this second term grows as <i>O</i>(<i>T</i><sup>2/3</sup>(log <i>T</i>)<sup>1/3</sup>).</p>
+        </div>
+        <p>The <strong>reward growth term</strong> in Theorem 5.6 matches the known lower bound in its dependence on <i>T</i>.</p>
+      </div>
+    </section>
+
+    <section class="section hero is-light" id="experiments">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">4. Experimental Results</h2>
+        <h3 class="title is-5">Synthetic benchmarks</h3>
+        <p>We compare CURE-UCB with nine baselines on stochastic LTF and concave reward curves. Each horizon is evaluated separately. Across 100 instances per setting and 40 seeds per instance, CURE-UCB achieves the lowest average cumulative regret in both settings.</p>
+        <figure class="box">
+          <a href="static/images/synthetic.png" target="_blank" rel="noopener">
+            <img loading="lazy" src="static/images/synthetic.png" width="2010" height="1505" alt="Regret curves and win rates in linear-then-flat and concave settings. The green CURE-UCB curves stay lowest across the evaluated horizons.">
+          </a>
+          <figcaption><strong>Figure 2.</strong> The top row shows LTF instances and the bottom row shows concave instances. Each heatmap cell gives the fraction of instances where the row algorithm beats the column algorithm at 20,000 or 100,000 rounds.</figcaption>
+        </figure>
+        <h3 class="title is-5">Online model selection on IMDB and XSum</h3>
+        <p>On <strong>IMDB</strong>, each pull trains one candidate sentiment classifier and earns its validation accuracy. On <strong>XSum</strong>, the learner chooses among four Qwen3.5 models that improve with fine-tuning and a fifth model, Qwen3.8-Max, used off the shelf. The reward accounts for the accumulated cost of fine-tuning.</p>
+        <figure class="box">
+          <a href="static/images/models.png" target="_blank" rel="noopener">
+            <img loading="lazy" src="static/images/models.png" width="1870" height="1205" alt="Model training curves and cumulative regret on IMDB up to 50,000 rounds and XSum up to 1,000 rounds. CURE-UCB has the lowest regret at the longest horizon on each task.">
+          </a>
+          <figcaption><strong>Figure 3.</strong> The training curves fluctuate, yet CURE-UCB achieves the lowest regret at the largest budget on both tasks. Shaded regions show 95% confidence intervals over 40 seeds.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="BibTeX">
+      <div class="container is-max-desktop">
+        <div class="citation-heading">
+          <h2 class="title is-3">BibTeX</h2>
+          <button type="button" class="button is-small is-rounded" id="copy" hidden>Copy BibTeX</button>
+        </div>
+        <pre><code id="citation">@inproceedings{song2027rising,
+  title = {Rising Multi-Armed Bandits with Known Horizons},
+  author = {Song, Seockbean and Gan, Chenyu and Yoon, Youngsik and
+            Wang, Siwei and Chen, Wei and Ok, Jungseul},
+  booktitle = {International Conference on Learning Representations},
+  year = {2027}
+}</code></pre>
+        <p role="status" id="copy-status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container is-max-desktop has-text-centered">
+      <p>Adapted from <a href="https://shinebobo.github.io/CRUCB/">Combinatorial Rising Bandits</a> and the
+        <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a>,
+        based on <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+      <p>Website design licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
