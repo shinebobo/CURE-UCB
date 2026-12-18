@@ -49,6 +49,7 @@ sup { font-size: .7em; }
   stroke-linecap: round;
   margin-right: .42rem;
 }
+.publication-links .github-mark { fill: currentColor; stroke: none; }
 .abstract { max-width: 48rem; margin: auto; text-align: justify; }
 h2, h3 { text-wrap: balance; }
 .section .title.is-5 { margin-bottom: .8rem; }
@@ -128,6 +129,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .terms .column { padding: .7rem 1rem; }
   pre { font-size: .8rem; padding: 1rem; }
 }
-@media (max-width: 355px) {
-  .publication-links .button { padding: .4em .65em; font-size: .83rem; }
+@media (max-width: 430px) {
+  .publication-links { display: grid; grid-template-columns: repeat(2, 7rem); gap: .5rem; }
+  .publication-links .button { min-height: 2.5rem; }
 }
