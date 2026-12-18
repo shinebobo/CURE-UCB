@@ -23,9 +23,9 @@
   <link rel="canonical" href="https://shinebobo.github.io/CURE-UCB/">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=steps1">
+  <link rel="stylesheet" href="static/css/index.css?v=horizon3">
   <script defer src="static/js/trajectories.js?v=steps1"></script>
-  <script defer src="static/js/index.js?v=steps1"></script>
+  <script defer src="static/js/index.js?v=horizon3"></script>
 </head>
 <body>
   <header class="hero">
@@ -85,7 +85,7 @@
           </a>
           <figcaption><strong>Figure 1.</strong> SW-UCB and R-ed-UCB follow the same sequence of decisions across horizons. CURE-UCB changes its choices with the budget and keeps regret low at both horizons.</figcaption>
         </figure>
-        <p>If the reward curves are known and nondecreasing, an optimal policy can commit to one arm for all <i>T</i> rounds (Proposition 3.2). The best arm is the one with the largest <strong>cumulative reward</strong>. In Figure 1a, B catches up in reward per pull at 8,000 pulls, but it takes roughly twice as long to catch up in total reward.</p>
+        <p>If the reward curves are known and nondecreasing, an optimal policy can commit to one arm for all <i>T</i> rounds (Proposition 3.2). The best arm is the one with the largest <strong>cumulative reward</strong>.</p>
 
         <div class="demo" id="demo" hidden>
           <div class="trajectory-heading">
@@ -103,10 +103,7 @@
             <span>30K</span>
           </div>
           <p id="winner" aria-live="polite"></p>
-          <div class="regret-heading">
-            <h3>Cumulative regret</h3>
-            <label for="step">Time step <i>t</i> = <output id="round" for="step"></output></label>
-          </div>
+          <h3 class="regret-heading">Cumulative regret</h3>
           <div class="timeline-row regret-chart">
             <div class="y-axis" aria-hidden="true"></div>
             <div class="plot" aria-hidden="true">
@@ -120,19 +117,13 @@
               <span class="dot sw"></span><span class="dot red"></span><span class="dot cure"></span>
             </div>
             <div class="regrets">
-              <div class="sw">SW-UCB <output for="budget step" aria-label="SW-UCB regret"></output></div>
-              <div class="red">R-ed-UCB <output for="budget step" aria-label="R-ed-UCB regret"></output></div>
-              <div class="cure">CURE-UCB <output for="budget step" aria-label="CURE-UCB regret"></output></div>
-            </div>
-          </div>
-          <div class="timeline-row control-row">
-            <span>Time step <i>t</i></span>
-            <div class="slider-track">
-              <input type="range" id="step" min="0" max="15000" step="1" value="15000" aria-describedby="example">
+              <div class="sw">SW-UCB <output for="budget" aria-label="SW-UCB regret"></output></div>
+              <div class="red">R-ed-UCB <output for="budget" aria-label="R-ed-UCB regret"></output></div>
+              <div class="cure">CURE-UCB <output for="budget" aria-label="CURE-UCB regret"></output></div>
             </div>
           </div>
           <div class="timeline-row axis">
-            <span>Algorithm</span>
+            <span>Time step <i>t</i></span>
             <div class="ticks"></div>
             <span class="arm-a">A pulls</span><span class="arm-b">B pulls</span>
           </div>
@@ -153,13 +144,12 @@
               <span class="arm-a"></span><span class="arm-b"></span>
             </div>
             <div class="timeline-row optimal">
-              <strong>Best at <i>t</i></strong>
-              <div class="band" aria-hidden="true"><div id="best-path"></div></div>
+              <strong>Optimal policy for <i>T</i></strong>
+              <div class="band" aria-hidden="true"></div>
               <span class="arm-a"></span><span class="arm-b"></span>
             </div>
             <p id="trajectory-summary"></p>
           </div>
-          <p id="example">Set the horizon <i>T</i> above, then move the time step <i>t</i> below the plot to inspect the same run. The numbers show regret and pull counts through round <i>t</i>.</p>
           <details class="trajectory-note">
             <summary>How to read the figure</summary>
             <p>On its <i>n</i>th pull, A earns 0.4 and B earns min(1, <i>n</i> / 20,000). The bands show the share of A (purple) and B (orange) over a 300-round window. Regret and counts use the exact sequence of pulls.</p>

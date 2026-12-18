@@ -97,24 +97,19 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 .presets button[aria-pressed="true"] { background: #1576b2; border-color: #1576b2; color: white; }
 .timeline-row {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) 4rem 4rem;
+  grid-template-columns: 9rem minmax(0, 1fr) 4rem 4rem;
   align-items: center;
   column-gap: .85rem;
   line-height: 1.5rem;
   font-size: .88rem;
 }
 .regret-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .25rem;
   margin-top: 1rem;
   border-top: 1px solid #dce1e5;
   padding-top: .8rem;
+  font-size: .95rem;
+  font-weight: 600;
 }
-.regret-heading h3 { font-size: .95rem; font-weight: 600; }
-.regret-heading label { font-size: .88rem; color: #145f90; }
 .horizon-control {
   margin-top: .65rem;
   display: flex;
@@ -136,16 +131,10 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 .plot .grid-lines { color: #ced2d7; stroke-width: 1; }
 .plot .zero-line { color: #83919e; stroke-width: 1.4; }
 .plot { background: #fff; }
-.plot::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto -1.2rem var(--end);
-  border-left: 1px dashed #273d4e;
-}
 .dot {
   position: absolute;
   z-index: 1;
-  left: var(--end);
+  left: 100%;
   transform: translate(-50%,-50%);
   background: currentColor;
   border: 2px solid white;
@@ -167,76 +156,17 @@ figcaption { margin-top: .9rem; text-align: center; font-size: .875rem; line-hei
 .dot.red { border-radius: 2px; }
 .dot.cure { border-radius: 2px; transform: translate(-50%,-50%) rotate(45deg); }
 .regrets output { display: block; font-size: 1.05rem; }
-.control-row { margin-top: .35rem; font-size: .8rem; }
-/* Align the thumb center with the plot from round zero through T. */
-.slider-track { position: relative; height: 2rem; margin-inline: -9px; }
-.slider-track::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - 2px);
-  left: 9px;
-  right: 9px;
-  height: 4px;
-  background: linear-gradient(to right, #1576b2 var(--end), #c4ced6 var(--end));
-}
-#step {
-  appearance: none;
-  position: absolute;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-#step::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  background: #1576b2;
-  border: 2px solid white;
-  border-radius: 100%;
-  box-shadow: 0 0 0 1px #1576b2;
-}
-#step::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  background: #1576b2;
-  border: 2px solid white;
-  border-radius: 100%;
-  box-shadow: 0 0 0 1px #1576b2;
-}
-.axis { font-size: .78rem; color: #606b75; }
+.axis { margin-top: .55rem; font-size: .78rem; color: #606b75; }
 .ticks { display: flex; justify-content: space-between; }
 .ticks span { width: 0; display: flex; justify-content: center; }
-.ticks button {
-  flex-shrink: 0;
-  margin: 0;
-  border: 0;
-  padding: 0 .15rem;
-  background: none;
-  color: #145f90;
-  font: inherit;
-  cursor: pointer;
-}
-.ticks button:hover { text-decoration: underline; }
 .ticks span:first-child { justify-content: flex-start; }
 .ticks span:last-child { justify-content: flex-end; }
 #trajectories .timeline-row { margin-top: .55rem; }
 #trajectories .arm-a, #trajectories .arm-b, .axis .arm-a, .axis .arm-b { text-align: right; font-weight: 600; }
-.band { position: relative; background: #e6e8ea; border-radius: 3px; }
-.band canvas, #best-path { display: block; width: 100%; height: 1.35rem; border-radius: inherit; }
-.band::after {
-  content: "";
-  position: absolute;
-  inset: -.4rem 0 -.4rem var(--end);
-  border-left: 1px dashed #273d4e;
-  background: rgba(248, 249, 250, .68);
-}
-#best-path { width: var(--end); background: #54278f; }
-.optimal[data-arm="B"] #best-path { background: #bd440c; }
+.band, .band canvas { display: block; width: 100%; height: 1.35rem; border-radius: 3px; }
+.optimal .band { background: var(--winner); }
 #trajectory-summary { margin-top: 1rem; font-size: .9rem; font-weight: 600; }
-#example, .trajectory-note { margin-top: .35rem; font-size: .82rem; }
+.trajectory-note { margin-top: .35rem; font-size: .82rem; }
 .trajectory-note summary { cursor: pointer; color: #116ba1; }
 .trajectory-note p { margin-top: .5rem; }
 .equation { max-width: 775px; margin: 1.8rem auto 2.25rem; }
@@ -298,17 +228,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .regrets > div + div { margin: 0; }
   .regrets > div { text-align: center; font-size: .75rem; }
   .regrets > div::before { width: .75rem; margin-right: .16rem; }
-  .regret-heading label { font-size: .8rem; }
   .regrets output { font-size: .92rem; }
   .y-axis { font-size: .65rem; }
   .plot, .y-axis { height: 10rem; }
-  .axis, .control-row { display: block; margin-left: 1.9rem; font-size: .7rem; }
-  .control-row { margin-right: -9px; padding-right: 9px; }
-  .axis > span, .control-row > span { display: none; }
+  .axis { display: block; margin-left: 1.9rem; font-size: .7rem; }
+  .axis > span { display: none; }
   #trajectories .arm-a::before { content: "A "; }
   #trajectories .arm-b::before { content: "B "; }
-  .band { grid-column: 1 / -1; grid-row: 2; margin-left: 1.9rem; }
-  .band::after { top: -.15rem; bottom: -.15rem; }
+  .band { width: auto; grid-column: 1 / -1; grid-row: 2; margin-left: 1.9rem; }
   .presets button { padding-block: .42rem; }
 }
 @media (max-width: 430px) {

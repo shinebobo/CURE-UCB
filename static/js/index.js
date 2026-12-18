@@ -1,5 +1,4 @@
 const budget = document.getElementById('budget');
-const step = document.getElementById('step');
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const demo = document.getElementById('demo');
 const chart = document.getElementById('trajectories');
@@ -55,7 +54,6 @@ function tick(value) {
 }
 
 // Keep the SVG small while bounding the vertical error to 0.03% of plot height.
-// The cursor always reads the exact per-round array.
 function curvePath(regret, scale) {
   const points = ['M0 100'];
   function segment(start, end) {
@@ -75,20 +73,6 @@ function curvePath(regret, scale) {
   return points.join(' L');
 }
 
-function stepTick(t) {
-  const label = tick(t);
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label.textContent;
-  button.setAttribute('aria-label', 'Go to round ' + format.format(t));
-  button.addEventListener('click', () => {
-    step.value = t;
-    showStep();
-  });
-  label.replaceChildren(button);
-  return label;
-}
-
 function drawPlot({ horizon, runs, scale }) {
   const svg = demo.querySelector('.plot svg');
   svg.setAttribute('viewBox', `0 0 ${horizon} 100`);
@@ -103,7 +87,7 @@ function drawPlot({ horizon, runs, scale }) {
   svg.querySelector('.zero-line').setAttribute('d', `M0 ${scale.y(0)}H${horizon}`);
   const divisions = horizon >= 15000 && horizon % 5000 === 0 ? horizon / 5000 : 4;
   demo.querySelector('.ticks').replaceChildren(...Array.from(
-    { length: divisions + 1 }, (_, i) => stepTick(i * horizon / divisions)
+    { length: divisions + 1 }, (_, i) => tick(i * horizon / divisions)
   ));
   for (const { series, regret } of runs) {
     svg.querySelector('.' + series).setAttribute('d', curvePath(regret, scale));
@@ -131,34 +115,6 @@ function showCounts(row, a, t) {
   }
 }
 
-let selected;
-function showStep() {
-  const { horizon, runs, scale } = selected;
-  const t = step.valueAsNumber;
-  demo.style.setProperty('--end', (100 * t / horizon) + '%');
-  document.getElementById('round').textContent = format.format(t);
-  for (const { series, row, regret, countA } of runs) {
-    demo.querySelector(`.regrets .${series} output`).textContent = format.format(regret[t]);
-    demo.querySelector('.dot.' + series).style.top = scale.y(regret[t]) + '%';
-    showCounts(row, countA[t], t);
-  }
-  const best = rewardA * t >= totalB(t) ? 'A' : 'B';
-  const tied = rewardA * t === totalB(t);
-  const optimal = chart.querySelector('.optimal');
-  optimal.dataset.arm = tied ? 'tie' : best;
-  showCounts(optimal, best === 'A' ? t : 0, t);
-  const a = runs.find(run => run.key === 'cure').countA[t];
-  const bestPulls = best === 'A' ? a : t - a;
-  const summary = document.getElementById('trajectory-summary');
-  if (!t) {
-    summary.textContent = 'No arms have been pulled yet.';
-  } else if (tied) {
-    summary.textContent = 'A and B tie at 15,999 rounds. Either fixed arm is optimal.';
-  } else {
-    summary.textContent = `Arm ${best} is optimal through round ${format.format(t)}. CURE-UCB chose it in ${(100 * bestPulls / t).toFixed(1)}% of those rounds.`;
-  }
-}
-
 function selectHorizon() {
   const horizon = budget.valueAsNumber;
   const best = rewardA * horizon > totalB(horizon) ? 'A' : 'B';
@@ -168,23 +124,29 @@ function selectHorizon() {
     drawBand(row.querySelector('canvas'), run.countA);
     return { ...policy, ...run, row };
   });
-  selected = { horizon, best, runs, scale: linearScale(runs) };
+  const scale = linearScale(runs);
   for (const button of presets) {
     button.setAttribute('aria-pressed', Number(button.dataset.time) === horizon);
   }
   demo.dataset.best = best;
   document.getElementById('rounds').textContent = format.format(horizon);
   document.getElementById('winner').textContent = `Arm ${best} is optimal over ${format.format(horizon)} rounds.`;
-  step.max = horizon;
-  step.value = horizon;
-  drawPlot(selected);
-  showStep();
+  drawPlot({ horizon, runs, scale });
+  for (const { series, row, regret, countA } of runs) {
+    demo.querySelector(`.regrets .${series} output`).textContent = format.format(regret[horizon]);
+    demo.querySelector('.dot.' + series).style.top = scale.y(regret[horizon]) + '%';
+    showCounts(row, countA[horizon], horizon);
+  }
+  showCounts(chart.querySelector('.optimal'), best === 'A' ? horizon : 0, horizon);
+  const a = runs.find(run => run.key === 'cure').countA[horizon];
+  const bestPulls = best === 'A' ? a : horizon - a;
+  document.getElementById('trajectory-summary').textContent =
+    `CURE-UCB chose arm ${best} in ${(100 * bestPulls / horizon).toFixed(1)}% of rounds.`;
 }
 
 if (typeof trajectories !== 'undefined') {
   selectHorizon();
   budget.addEventListener('input', selectHorizon);
-  step.addEventListener('input', showStep);
   for (const button of presets) {
     button.addEventListener('click', () => {
       budget.value = button.dataset.time;
