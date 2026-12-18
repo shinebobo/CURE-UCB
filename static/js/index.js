@@ -1,114 +1,197 @@
 const budget = document.getElementById('budget');
+const step = document.getElementById('step');
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const demo = document.getElementById('demo');
 const chart = document.getElementById('trajectories');
 const presets = demo.querySelectorAll('[data-time]');
-const logScale = document.getElementById('log-scale');
 const policies = [
-  { name: 'SW-UCB', key: 'sw' },
-  { name: 'R-ed-UCB', key: 'red' },
-  { name: 'CURE-UCB', key: 'cure' }
+  { name: 'SW-UCB', key: 'swucb', series: 'sw' },
+  { name: 'R-ed-UCB', key: 'red', series: 'red' },
+  { name: 'CURE-UCB', key: 'cure', series: 'cure' }
 ];
 
-// Use integer units of 1/20000 until the final subtraction.
-function totalB(pulls) {
-  // Sum min(n / 20000, 1) for the first "pulls" selections of B.
-  const rising = Math.min(pulls, 20000);
-  return rising * (rising + 1) / 2 + (pulls - rising) * 20000;
+// Integer units of 1/20000 keep the reward totals exact.
+const rewardA = 8000;
+function totalB(n) {
+  const rising = Math.min(n, 20000);
+  return rising * (rising + 1) / 2 + (n - rising) * 20000;
 }
 
-function evaluateHorizon(time) {
-  const a = 8000 * time;
-  const b = totalB(time);
-  const oracle = Math.max(a, b);
-  const runs = {};
-  for (const { name, key } of policies) {
-    const history = trajectories[key === 'cure' ? time : name];
-    // The band is smoothed for display. Regret uses the exact counts.
-    const count = history.a[time / 1000 - 1];
-    const earned = 8000 * count + totalB(time - count);
-    runs[key] = { count, share: history.share, regret: (oracle - earned) / 20000 };
+function readRun(lengths, horizon) {
+  const countA = new Uint32Array(horizon + 1);
+  const regret = new Float64Array(horizon + 1);
+  let t = 0;
+  let earned = 0;
+  let high = 0;
+  // Compare each prefix of the same T-round run to the best fixed arm for that prefix.
+  lengths.forEach((length, block) => {
+    const isA = block % 2;
+    for (let i = 0; i < length; i++) {
+      t++;
+      countA[t] = countA[t - 1] + isA;
+      earned += isA ? rewardA : Math.min(t - countA[t], 20000);
+      const oracle = Math.max(rewardA * t, totalB(t));
+      regret[t] = (oracle - earned) / 20000;
+      high = Math.max(high, regret[t]);
+    }
+  });
+  if (t !== horizon) throw new Error('Incomplete arm history');
+  return { countA, regret, high };
+}
+
+function linearScale(runs) {
+  const high = Math.max(...runs.map(run => run.high));
+  const target = high / 4;
+  const unit = 10 ** Math.floor(Math.log10(target));
+  const gap = [1, 2, 2.5, 5, 10].find(n => n * unit >= target) * unit;
+  const max = Math.ceil(high / gap) * gap;
+  return { max, gap, y: value => 100 * (max - value) / max };
+}
+
+function tick(value) {
+  const label = document.createElement('span');
+  label.textContent = Math.abs(value) >= 1000 ? (value / 1000) + 'K' : String(value);
+  return label;
+}
+
+// Keep the SVG small while bounding the vertical error to 0.03% of plot height.
+// The cursor always reads the exact per-round array.
+function curvePath(regret, scale) {
+  const points = ['M0 100'];
+  function segment(start, end) {
+    const slope = (regret[end] - regret[start]) / (end - start);
+    for (let t = start + 1; t < end; t++) {
+      const estimate = regret[start] + slope * (t - start);
+      if (Math.abs(estimate - regret[t]) > scale.max * 0.0003) {
+        const mid = Math.floor((start + end) / 2);
+        segment(start, mid);
+        segment(mid, end);
+        return;
+      }
+    }
+    points.push(end + ' ' + scale.y(regret[end]).toFixed(5));
   }
-  return { time, best: a > b ? 'A' : 'B', runs };
+  segment(0, regret.length - 1);
+  return points.join(' L');
 }
 
-const horizons = new Map();
-function heightPercent(regret) {
-  // All observed regrets fit both the linear [0, 9000] and log [10, 10000] axes.
-  return logScale.checked ? 100 * (Math.log10(regret) - 1) / 3 : 100 * regret / 9000;
+function stepTick(t) {
+  const label = tick(t);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label.textContent;
+  button.setAttribute('aria-label', 'Go to round ' + format.format(t));
+  button.addEventListener('click', () => {
+    step.value = t;
+    showStep();
+  });
+  label.replaceChildren(button);
+  return label;
 }
 
-function drawRegret() {
-  const ticks = logScale.checked ? ['10K', '1K', '100', '10'] : ['9K', '6K', '3K', '0'];
-  demo.querySelector('.y-axis').replaceChildren(...ticks.map(label => {
-    const tick = document.createElement('span');
-    tick.textContent = label;
-    return tick;
-  }));
-  for (const { key } of policies) {
-    const points = Array.from(horizons.values(), ({ time, runs }) =>
-      `${time} ${100 - heightPercent(runs[key].regret)}`);
-    demo.querySelector('path.' + key).setAttribute('d', 'M' + points.join(' L'));
+function drawPlot({ horizon, runs, scale }) {
+  const svg = demo.querySelector('.plot svg');
+  svg.setAttribute('viewBox', `0 0 ${horizon} 100`);
+  const ticks = [];
+  const grid = [];
+  for (let v = scale.max; v >= 0; v -= scale.gap) {
+    ticks.push(tick(v));
+    grid.push(`M0 ${scale.y(v)}H${horizon}`);
   }
-  updateDemo();
+  demo.querySelector('.y-axis').replaceChildren(...ticks);
+  svg.querySelector('.grid-lines').setAttribute('d', grid.join(' '));
+  svg.querySelector('.zero-line').setAttribute('d', `M0 ${scale.y(0)}H${horizon}`);
+  const divisions = horizon >= 15000 && horizon % 5000 === 0 ? horizon / 5000 : 4;
+  demo.querySelector('.ticks').replaceChildren(...Array.from(
+    { length: divisions + 1 }, (_, i) => stepTick(i * horizon / divisions)
+  ));
+  for (const { series, regret } of runs) {
+    svg.querySelector('.' + series).setAttribute('d', curvePath(regret, scale));
+  }
 }
 
-function drawBand(canvas, share) {
+function drawBand(canvas, countA) {
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, 1);
-  // Blend the orange and purple endpoints of Figure 1(c) at each sample.
-  share.forEach((percent, x) => {
-    const a = percent / 100;
+  const horizon = countA.length - 1;
+  for (let x = 0; x < canvas.width; x++) {
+    const center = Math.round((x + 0.5) * horizon / canvas.width);
+    const start = Math.max(0, center - 150);
+    const end = Math.min(horizon, center + 150);
+    const a = (countA[end] - countA[start]) / (end - start);
     ctx.fillStyle = `rgb(${230 - 167 * a}, ${85 - 85 * a}, ${13 + 112 * a})`;
     ctx.fillRect(x, 0, 1, 1);
-  });
+  }
 }
 
-function showCounts(row, a, time) {
-  for (const [arm, count] of [['A', a], ['B', time - a]]) {
+function showCounts(row, a, t) {
+  for (const [arm, count] of [['A', a], ['B', t - a]]) {
     const cell = row.querySelector('.arm-' + arm.toLowerCase());
     cell.textContent = format.format(count);
     cell.setAttribute('aria-label', 'Arm ' + arm + ' pulls: ' + cell.textContent);
   }
 }
 
-function updateDemo() {
-  const { time, best, runs } = horizons.get(budget.valueAsNumber);
-  demo.dataset.best = best;
-  demo.style.setProperty('--end', (100 * time / budget.max) + '%');
+let selected;
+function showStep() {
+  const { horizon, runs, scale } = selected;
+  const t = step.valueAsNumber;
+  demo.style.setProperty('--end', (100 * t / horizon) + '%');
+  document.getElementById('round').textContent = format.format(t);
+  for (const { series, row, regret, countA } of runs) {
+    demo.querySelector(`.regrets .${series} output`).textContent = format.format(regret[t]);
+    demo.querySelector('.dot.' + series).style.top = scale.y(regret[t]) + '%';
+    showCounts(row, countA[t], t);
+  }
+  const best = rewardA * t >= totalB(t) ? 'A' : 'B';
+  const tied = rewardA * t === totalB(t);
+  const optimal = chart.querySelector('.optimal');
+  optimal.dataset.arm = tied ? 'tie' : best;
+  showCounts(optimal, best === 'A' ? t : 0, t);
+  const a = runs.find(run => run.key === 'cure').countA[t];
+  const bestPulls = best === 'A' ? a : t - a;
+  const summary = document.getElementById('trajectory-summary');
+  if (!t) {
+    summary.textContent = 'No arms have been pulled yet.';
+  } else if (tied) {
+    summary.textContent = 'A and B tie at 15,999 rounds. Either fixed arm is optimal.';
+  } else {
+    summary.textContent = `Arm ${best} is optimal through round ${format.format(t)}. CURE-UCB chose it in ${(100 * bestPulls / t).toFixed(1)}% of those rounds.`;
+  }
+}
+
+function selectHorizon() {
+  const horizon = budget.valueAsNumber;
+  const best = rewardA * horizon > totalB(horizon) ? 'A' : 'B';
+  const runs = policies.map(policy => {
+    const row = chart.querySelector(`[data-policy="${policy.name}"]`);
+    const run = readRun(trajectories[horizon][policy.key], horizon);
+    drawBand(row.querySelector('canvas'), run.countA);
+    return { ...policy, ...run, row };
+  });
+  selected = { horizon, best, runs, scale: linearScale(runs) };
   for (const button of presets) {
-    button.setAttribute('aria-pressed', Number(button.dataset.time) === time);
+    button.setAttribute('aria-pressed', Number(button.dataset.time) === horizon);
   }
-  document.getElementById('rounds').textContent = format.format(time);
-  document.getElementById('winner').textContent = `Arm ${best} is optimal for this horizon.`;
-  for (const { name, key } of policies) {
-    const row = chart.querySelector(`[data-policy="${name}"]`);
-    const { count, share, regret } = runs[key];
-    demo.querySelector(`.regrets .${key} output`).textContent = format.format(regret);
-    demo.querySelector('.dot.' + key).style.bottom = heightPercent(regret) + '%';
-    if (key === 'cure' || chart.hidden) drawBand(row.querySelector('canvas'), share);
-    showCounts(row, count, time);
-  }
-  showCounts(chart.querySelector('.optimal'), best === 'A' ? time : 0, time);
-  const bestPulls = best === 'A' ? runs.cure.count : time - runs.cure.count;
-  document.getElementById('trajectory-summary').textContent =
-    `CURE-UCB selects the optimal arm in ${(100 * bestPulls / time).toFixed(1)}% of rounds.`;
-  chart.hidden = false;
+  demo.dataset.best = best;
+  document.getElementById('rounds').textContent = format.format(horizon);
+  document.getElementById('winner').textContent = `Arm ${best} is optimal over ${format.format(horizon)} rounds.`;
+  step.max = horizon;
+  step.value = horizon;
+  drawPlot(selected);
+  showStep();
 }
 
 if (typeof trajectories !== 'undefined') {
-  for (let t = Number(budget.min); t <= budget.max; t += Number(budget.step)) {
-    horizons.set(t, evaluateHorizon(t));
-  }
-  drawRegret();
-  logScale.addEventListener('change', drawRegret);
-  budget.addEventListener('input', updateDemo);
+  selectHorizon();
+  budget.addEventListener('input', selectHorizon);
+  step.addEventListener('input', showStep);
   for (const button of presets) {
     button.addEventListener('click', () => {
       budget.value = button.dataset.time;
-      updateDemo();
+      selectHorizon();
     });
   }
+  chart.hidden = false;
   demo.hidden = false;
 }
 
